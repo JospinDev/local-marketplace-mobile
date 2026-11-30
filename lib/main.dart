@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/providers.dart';
+import 'core/storage/cache_hors_ligne.dart';
 import 'core/storage/token_store.dart';
 
 Future<void> main() async {
@@ -33,9 +34,18 @@ Future<void> main() async {
   final jetons = TokenStore();
   await jetons.initialiser();
 
+  // Le cache est pret avant le premier appel : une reponse arrivee avant
+  // l'ouverture du dossier serait perdue, et c'est justement la premiere
+  // — celle de l'ecran d'accueil — qui compte le plus hors ligne.
+  final cache = CacheHorsLigne();
+  await cache.initialiser();
+
   runApp(
     ProviderScope(
-      overrides: [tokenStoreProvider.overrideWithValue(jetons)],
+      overrides: [
+        tokenStoreProvider.overrideWithValue(jetons),
+        cacheHorsLigneProvider.overrideWithValue(cache),
+      ],
       child: const MarketplaceApp(),
     ),
   );

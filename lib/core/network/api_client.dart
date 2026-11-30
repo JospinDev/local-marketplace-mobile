@@ -4,8 +4,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../config/app_config.dart';
+import '../storage/cache_hors_ligne.dart';
 import '../storage/token_store.dart';
 import 'api_exception.dart';
+import 'etat_hors_ligne.dart';
 
 /// Client HTTP unique de l'application.
 ///
@@ -24,8 +26,9 @@ import 'api_exception.dart';
 /// refresh des le premier. Un `Completer` partage fait donc attendre les
 /// autres au meme rafraichissement.
 class ApiClient {
-  ApiClient({required TokenStore jetons, Dio? dio})
+  ApiClient({required TokenStore jetons, Dio? dio, CacheHorsLigne? cache})
       : _jetons = jetons,
+        _cache = cache,
         _dio = dio ?? Dio() {
     _dio.options
       ..baseUrl = AppConfig.baseUrl
@@ -60,6 +63,9 @@ class ApiClient {
 
   final Dio _dio;
   final TokenStore _jetons;
+
+  /// Cache de consultation hors ligne. `null` = desactive (tests).
+  final CacheHorsLigne? _cache;
 
   /// Appele quand la session est definitivement perdue : la couche
   /// superieure vide l'etat et renvoie vers l'ecran de connexion.
@@ -189,18 +195,62 @@ class ApiClient {
   }
 
   // ------------------------------------------------------------- verbes
+  /// Lecture, avec repli sur la derniere copie connue.
+  ///
+  /// Le repli ne joue que sur une panne RESEAU. Un 403, un 404 ou un 500
+  /// sont des reponses legitimes du serveur : les masquer par une vieille
+  /// copie ferait croire qu'une annonce supprimee existe encore, ou qu'un
+  /// acces refuse est accorde.
+  ///
+  /// `sansCache: true` pour ce qui n'a aucun sens a relire plus tard —
+  /// un compteur de notifications non lues, par exemple.
   Future<dynamic> get(
     String chemin, {
     Map<String, dynamic>? parametres,
     bool sansJeton = false,
-  }) =>
-      _appeler(
+    bool sansCache = false,
+  }) async {
+    final propres = _nettoyer(parametres);
+    final cache = sansCache ? null : _cache;
+    final cle = cache == null ? null : _cleCache(chemin, propres);
+
+    try {
+      final donnees = await _appeler(
         () => _dio.get<dynamic>(
           chemin,
-          queryParameters: _nettoyer(parametres),
+          queryParameters: propres,
           options: Options(extra: {'sansJeton': sansJeton}),
         ),
       );
+
+      if (cle != null) unawaited(cache!.ecrire(cle, donnees));
+      // Le serveur a repondu : quoi qu'affiche la banniere, c'est fini.
+      etatHorsLigne.value = const EtatHorsLigne();
+      return donnees;
+    } on ApiException catch (erreur) {
+      if (!erreur.estReseau || cle == null) rethrow;
+
+      final entree = await cache!.lire(cle);
+      if (entree == null) rethrow;
+
+      etatHorsLigne.value = EtatHorsLigne(
+        actif: true,
+        donneesDu: entree.enregistreLe,
+      );
+      return entree.donnees;
+    }
+  }
+
+  /// Identifie une requete : le chemin et ses parametres, tries.
+  ///
+  /// Le tri est indispensable — `?page=2&q=riz` et `?q=riz&page=2`
+  /// demandent la meme chose et doivent partager la meme entree.
+  static String _cleCache(String chemin, Map<String, dynamic>? parametres) {
+    if (parametres == null || parametres.isEmpty) return chemin;
+    final cles = parametres.keys.toList()..sort();
+    final morceaux = cles.map((c) => '$c=${parametres[c]}').join('&');
+    return '$chemin?$morceaux';
+  }
 
   Future<dynamic> post(
     String chemin, {

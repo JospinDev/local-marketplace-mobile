@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_bottom_nav.dart';
+import '../../core/widgets/bandeau_hors_ligne.dart';
 import 'menu_lateral.dart';
 import '../messagerie/providers/messagerie_providers.dart';
 
@@ -61,19 +62,27 @@ class MainShell extends ConsumerWidget {
       // Scaffold et ne rien faire du tout.
       key: cleScaffoldCoquille,
       drawer: const MenuLateral(),
-      body: AnimatedSwitcher(
-        duration: Mouvements.normal,
-        switchInCurve: Mouvements.sortie,
-        // Fondu doux entre onglets, sans glissement : un glissement
-        // lateral laisserait croire a une hierarchie entre les onglets.
-        transitionBuilder: (enfant, animation) => FadeTransition(
-          opacity: animation,
-          child: enfant,
-        ),
-        child: KeyedSubtree(
-          key: ValueKey(coquille.currentIndex),
-          child: coquille,
-        ),
+      // Le bandeau est dans la COQUILLE, pas dans chaque ecran : il doit
+      // rester visible quel que soit l'onglet, et un seul exemplaire
+      // suffit.
+      body: Column(
+        children: [
+          const BandeauHorsLigne(),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: Mouvements.normal,
+              switchInCurve: Mouvements.sortie,
+              // Fondu doux entre onglets, sans glissement : un glissement
+              // lateral laisserait croire a une hierarchie entre eux.
+              transitionBuilder: (enfant, animation) =>
+                  FadeTransition(opacity: animation, child: enfant),
+              child: KeyedSubtree(
+                key: ValueKey(coquille.currentIndex),
+                child: coquille,
+              ),
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: AppBottomNav(
         index: coquille.currentIndex,
@@ -83,10 +92,9 @@ class MainShell extends ConsumerWidget {
         // et en cas d'erreur : annoncer « 0 » a tort serait pire que de
         // ne rien annoncer.
         badges: {
-          3: ref.watch(messagesNonLusProvider).maybeWhen(
-                data: (nombre) => nombre,
-                orElse: () => 0,
-              ),
+          3: ref
+              .watch(messagesNonLusProvider)
+              .maybeWhen(data: (nombre) => nombre, orElse: () => 0),
         },
       ),
     );

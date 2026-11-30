@@ -52,13 +52,6 @@ class MenuLateral extends ConsumerWidget {
       // transparente se confondrait avec la page derriere lui.
       backgroundColor: sombre ? AppColors.encreSurface : AppColors.blanc,
 
-      // Liseret vert sur le bord droit du panneau. C'est aussi un
-      // marqueur : s'il est visible, le tiroir affiche est bien celui-ci
-      // et non un `Drawer` vide venu d'ailleurs.
-      shape: const BorderDirectional(
-        end: BorderSide(color: AppColors.emeraude, width: 3),
-      ),
-
       // Structure volontairement MINIMALE : une seule `ListView`, dont
       // l'en-tete est le premier element. La pile precedente
       // (`SafeArea` > `Column` > `Expanded` > `ListView`) empilait quatre

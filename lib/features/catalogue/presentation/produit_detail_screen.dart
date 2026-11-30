@@ -17,6 +17,7 @@ import '../../../core/routing/routes.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../favoris/presentation/widgets/bouton_favori.dart';
 import '../../messagerie/providers/messagerie_providers.dart';
+import '../../partage/partage_produit.dart';
 import '../../reservations/presentation/widgets/demande_reservation_feuille.dart';
 import '../domain/produit.dart';
 import '../providers/catalogue_providers.dart';
@@ -133,7 +134,10 @@ class _Contenu extends StatelessWidget {
                   : AppColors.blanc,
           leading: const _BoutonFlottant(icone: Icons.arrow_back_rounded),
           actions: [
-            const _BoutonFlottant(icone: Icons.share_outlined, action: true),
+            _BoutonFlottant(
+              icone: Icons.share_outlined,
+              onTap: () => PartageProduit.ouvrir(context, produit),
+            ),
             const SizedBox(width: Espaces.xs),
             Center(
               child: BoutonFavori(produitId: produit.id, surImage: true),
@@ -620,10 +624,13 @@ class _BarreActionState extends ConsumerState<_BarreAction> {
 
 /// Bouton rond pose sur la galerie, lisible sur toute photo.
 class _BoutonFlottant extends StatelessWidget {
-  const _BoutonFlottant({required this.icone, this.action = false});
+  const _BoutonFlottant({required this.icone, this.onTap});
 
   final IconData icone;
-  final bool action;
+
+  /// `null` = retour en arriere. C'est le comportement du seul bouton qui
+  /// n'a pas d'action propre, celui de gauche.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -633,13 +640,7 @@ class _BoutonFlottant extends StatelessWidget {
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
-          onTap: () {
-            if (action) {
-              AppFeedback.info(context, 'Bientot disponible.');
-            } else {
-              context.pop();
-            }
-          },
+          onTap: onTap ?? context.pop,
           child: SizedBox(
             width: 38,
             height: 38,

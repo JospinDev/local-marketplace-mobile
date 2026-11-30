@@ -6,6 +6,7 @@ import '../../../../core/utils/formats.dart';
 import '../../../../core/widgets/brand_mark.dart';
 import '../../../../core/widgets/reseau_image.dart';
 import '../../../favoris/presentation/widgets/bouton_favori.dart';
+import '../../../partage/partage_produit.dart';
 import '../../domain/produit.dart';
 
 /// Carte produit de la grille.
@@ -58,6 +59,10 @@ class _ProduitCarteState extends State<ProduitCarte> {
       onTapUp: (_) => setState(() => _appuye = false),
       onTapCancel: () => setState(() => _appuye = false),
       onTap: widget.onTap,
+      // Appui long : partager sans ouvrir la fiche. C'est le geste
+      // qu'attendent les utilisateurs d'Android pour « faire quelque
+      // chose avec » un element d'une liste.
+      onLongPress: () => PartageProduit.ouvrir(context, produit),
       child: AnimatedScale(
         scale: _appuye ? 0.97 : 1,
         duration: Mouvements.eclair,

@@ -17,7 +17,7 @@ class MarketplaceApp extends ConsumerWidget {
     final routeur = ref.watch(routerProvider);
 
     return MaterialApp.router(
-      title: 'Marketplace Burundi',
+      title: 'Local MarketPlace',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.clair,
       darkTheme: AppTheme.sombre,

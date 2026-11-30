@@ -1,5 +1,5 @@
 name: marketplace_burundi
-description: "Marketplace Burundi — application mobile multi-vendeurs."
+description: "Local MarketPlace — application mobile multi-vendeurs."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -39,6 +39,9 @@ dependencies:
   image_picker: ^1.2.4
   web_socket_channel: ^3.0.3
   url_launcher: ^6.3.3
+  share_plus: ^12.0.2
+  path_provider: ^2.1.6
+  cached_network_image: ^4.0.7
 
   # ----------------------------------------------------------------------
   # AJOUTES A LEUR ETAPE, PAS AVANT.
@@ -93,8 +96,11 @@ flutter_launcher_icons:
 # formes des lettres du logo sont blanches et opaques, elles trancheraient
 # sur un fond fonce.
 flutter_native_splash:
-  color: "#FFFFFF"
-  color_dark: "#FFFFFF"
+  # Le fond est celui de l'application (`AppColors.nuage`), pas du blanc :
+  # un blanc pur suivi du fond reel produit un palier visible a chaque
+  # ouverture.
+  color: "#F5F7FB"
+  color_dark: "#F5F7FB"
   image: assets/branding/logo.png
   image_dark: assets/branding/logo.png
   android_12:
@@ -102,8 +108,13 @@ flutter_native_splash:
     # prete, le logo avec son texte y serait illisible une fois rogne.
     image: assets/branding/symbole.png
     image_dark: assets/branding/symbole.png
-    color: "#FFFFFF"
-    color_dark: "#FFFFFF"
+    # Le nom revient par l'image de marque, que le systeme pose en bas de
+    # l'ecran sans la rogner — c'est le seul endroit ou Android 12 accepte
+    # du texte.
+    branding: assets/branding/nom.png
+    branding_dark: assets/branding/nom.png
+    color: "#F5F7FB"
+    color_dark: "#F5F7FB"
   android: true
   ios: true
   web: false

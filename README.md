@@ -43,7 +43,7 @@ flutter pub get
 flutter run
 
 # Téléphone physique : viser l'IP de la machine sur le réseau local.
-flutter run --dart-define=API_BASE_URL=http://192.168.1.12:8000
+flutter run --dart-define=API_BASE_URL=http://192.168.30.194:8000
 
 # Navigateur, pour un aperçu rapide sans émulateur.
 flutter run -d chrome

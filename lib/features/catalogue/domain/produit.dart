@@ -208,6 +208,7 @@ class Produit {
     this.nombreVues = 0,
     this.publieLe,
     this.creeLe,
+    this.lienPartage,
     // --- detail -------------------------------------------------------
     this.description,
     this.categorieChemin,
@@ -247,6 +248,16 @@ class Produit {
   final int nombreVues;
   final DateTime? publieLe;
   final DateTime? creeLe;
+
+  /// Lien public de l'annonce, calcule par le SERVEUR.
+  ///
+  /// Le client ne le fabrique pas a partir de son `API_BASE_URL` : en
+  /// developpement comme derriere un proxy, cette adresse n'est joignable
+  /// que depuis l'appareil. Partager un lien que le destinataire ne peut
+  /// pas ouvrir est pire que ne rien partager. `null` = serveur trop
+  /// ancien : on masque alors le partage plutot que d'envoyer un lien
+  /// mort.
+  final String? lienPartage;
 
   // --- champs de la fiche detaillee -------------------------------------
   final String? description;
@@ -294,6 +305,7 @@ class Produit {
       nombreVues: (json['nombre_vues'] as num?)?.toInt() ?? 0,
       publieLe: DateTime.tryParse(json['publie_le']?.toString() ?? ''),
       creeLe: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+      lienPartage: _texte(json['lien_partage']),
       description: _texte(json['description']),
       categorieChemin: _texte(json['categorie_chemin']),
       images: brutesImages is List

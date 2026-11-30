@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -10,11 +11,10 @@ import 'shimmer_box.dart';
 /// une icone de rupture en cas d'echec — deux moments ou l'interface a
 /// l'air cassee. Ce composant traite les trois cas explicitement.
 ///
-/// Il n'utilise PAS `cached_network_image` : Flutter garde deja les images
-/// en memoire, et chaque dependance native en moins est une compilation
-/// qui aboutit sur une connexion instable. Le cache DISQUE, lui, reste a
-/// gagner — c'est le seul vrai apport du paquet, et on l'ajoutera quand le
-/// reseau le permettra.
+/// Les images sont gardees SUR LE DISQUE, pas seulement en memoire. Sans
+/// cela, la consultation hors ligne afficherait des fiches de texte avec
+/// des cadres vides a la place des photos — ce qui se lit comme une
+/// panne, pas comme un mode degrade.
 class ReseauImage extends StatelessWidget {
   const ReseauImage({
     super.key,
@@ -50,37 +50,21 @@ class ReseauImage extends StatelessWidget {
 
     return ClipRRect(
       borderRadius: coins,
-      child: Image.network(
-        url!,
+      child: CachedNetworkImage(
+        imageUrl: url!,
         width: largeur,
         height: hauteur,
         fit: ajustement,
         // Un fondu a l'arrivee : l'image qui « claque » d'un coup donne
         // une impression de saccade, meme quand tout va vite.
-        frameBuilder: (context, enfant, frame, charge) {
-          if (charge || frame != null) {
-            return AnimatedOpacity(
-              opacity: 1,
-              duration: Mouvements.normal,
-              curve: Mouvements.sortie,
-              child: enfant,
-            );
-          }
-          return ShimmerBox(
-            largeur: largeur,
-            hauteur: hauteur ?? 120,
-            rayon: BorderRadius.zero,
-          );
-        },
-        loadingBuilder: (context, enfant, progression) {
-          if (progression == null) return enfant;
-          return ShimmerBox(
-            largeur: largeur,
-            hauteur: hauteur ?? 120,
-            rayon: BorderRadius.zero,
-          );
-        },
-        errorBuilder: (context, erreur, trace) => _Repli(
+        fadeInDuration: Mouvements.normal,
+        fadeInCurve: Mouvements.sortie,
+        placeholder: (context, _) => ShimmerBox(
+          largeur: largeur,
+          hauteur: hauteur ?? 120,
+          rayon: BorderRadius.zero,
+        ),
+        errorWidget: (context, _, _) => _Repli(
           icone: Icons.broken_image_outlined,
           largeur: largeur,
           hauteur: hauteur,

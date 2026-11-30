@@ -190,7 +190,7 @@ class AccountScreen extends ConsumerWidget {
               const SizedBox(height: Espaces.md),
               Center(
                 child: Text(
-                  'Marketplace Burundi · v1.0.0',
+                  'Local MarketPlace · v1.0.0',
                   style: theme.textTheme.bodySmall,
                 ),
               ),

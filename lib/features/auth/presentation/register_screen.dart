@@ -107,7 +107,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           },
         );
       } else {
-        AppFeedback.succes(context, 'Bienvenue sur Marketplace Burundi.');
+        AppFeedback.succes(context, 'Bienvenue sur Local MarketPlace.');
       }
     } on ApiException catch (erreur) {
       if (!mounted) return;

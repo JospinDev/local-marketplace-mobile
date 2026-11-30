@@ -69,7 +69,7 @@ class BrandLockup extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Marketplace',
+              'Local',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontSize: taille * 0.46,
                 fontWeight: FontWeight.w800,
@@ -79,11 +79,11 @@ class BrandLockup extends StatelessWidget {
               ),
             ),
             Text(
-              'BURUNDI',
+              'MARKETPLACE',
               style: theme.textTheme.labelSmall?.copyWith(
                 fontSize: taille * 0.27,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 3.2,
+                letterSpacing: 1.6,
                 height: 1.1,
                 color: clair
                     ? Colors.white.withValues(alpha: 0.75)
